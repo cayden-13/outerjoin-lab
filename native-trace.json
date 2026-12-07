@@ -1,0 +1,389 @@
+{
+  "case": "nested.all.bag",
+  "fixture": "mixed.stored.empty",
+  "model_can_replace_AB_with_inner": false,
+  "output_columns": [
+    "ak",
+    "bv",
+    "tag",
+    "cv"
+  ],
+  "before_where": [
+    {
+      "values": [
+        1,
+        null,
+        42,
+        null
+      ],
+      "b_origin": "stored:B",
+      "c_origin": "pad:BC",
+      "predicate_truth": true
+    },
+    {
+      "values": [
+        2,
+        null,
+        null,
+        null
+      ],
+      "b_origin": "pad:AB",
+      "c_origin": "pad:AB",
+      "predicate_truth": true
+    },
+    {
+      "values": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "b_origin": "pad:AB",
+      "c_origin": "pad:AB",
+      "predicate_truth": true
+    }
+  ],
+  "backend": "postgres",
+  "version": "16.2",
+  "sql": "WITH a(k) AS (VALUES (1), (2), (CAST(NULL AS INTEGER))),\nb(k,v) AS (VALUES (1, CAST(NULL AS INTEGER))),\nc(k,v) AS (SELECT CAST(NULL AS INTEGER), CAST(NULL AS INTEGER) WHERE 1=0)\nSELECT ak, bv, tag, cv FROM (SELECT a.k AS ak, d.v AS bv, d.tag AS tag, c.v AS cv FROM a LEFT JOIN ((SELECT k, v, 42 AS tag FROM b) AS d LEFT JOIN c ON d.k = c.k) ON a.k = d.k) AS x\nWHERE 1 = 1",
+  "expected": [
+    {
+      "row": [
+        1,
+        null,
+        42,
+        null
+      ],
+      "copies": 1
+    },
+    {
+      "row": [
+        2,
+        null,
+        null,
+        null
+      ],
+      "copies": 1
+    },
+    {
+      "row": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "copies": 1
+    }
+  ],
+  "actual": [
+    {
+      "row": [
+        1,
+        null,
+        42,
+        null
+      ],
+      "copies": 1
+    },
+    {
+      "row": [
+        2,
+        null,
+        null,
+        null
+      ],
+      "copies": 1
+    },
+    {
+      "row": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "copies": 1
+    }
+  ],
+  "explain": {
+    "Node Type": "Nested Loop",
+    "Parallel Aware": false,
+    "Async Capable": false,
+    "Join Type": "Left",
+    "Output": [
+      "\"*VALUES*\".column1",
+      "(NULL::integer)",
+      "(42)",
+      "(NULL::integer)"
+    ],
+    "Inner Unique": false,
+    "Join Filter": "(\"*VALUES*\".column1 = 1)",
+    "Plans": [
+      {
+        "Node Type": "Values Scan",
+        "Parent Relationship": "Outer",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Alias": "*VALUES*",
+        "Output": [
+          "\"*VALUES*\".column1"
+        ]
+      },
+      {
+        "Node Type": "Materialize",
+        "Parent Relationship": "Inner",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Output": [
+          "(NULL::integer)",
+          "(42)",
+          "(NULL::integer)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Nested Loop",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Join Type": "Left",
+            "Output": [
+              "(NULL::integer)",
+              "(42)",
+              "(NULL::integer)"
+            ],
+            "Inner Unique": false,
+            "Join Filter": "(false AND NULL::boolean)",
+            "Plans": [
+              {
+                "Node Type": "Result",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Output": [
+                  "NULL::integer",
+                  "42"
+                ]
+              },
+              {
+                "Node Type": "Result",
+                "Parent Relationship": "Inner",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Output": [
+                  "NULL::integer"
+                ],
+                "One-Time Filter": "false"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "native_stage_variables": {
+    "rewritten parse tree": [
+      {
+        "varno": "1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "2",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "2",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "2",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "2",
+        "attno": "2",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "2",
+        "attno": "3",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "3",
+        "attno": "1",
+        "varnullingrels": "(b 4)"
+      },
+      {
+        "varno": "3",
+        "attno": "2",
+        "varnullingrels": "(b 4)"
+      },
+      {
+        "varno": "1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "2",
+        "attno": "1",
+        "varnullingrels": "(b 5)"
+      },
+      {
+        "varno": "2",
+        "attno": "2",
+        "varnullingrels": "(b 5)"
+      },
+      {
+        "varno": "2",
+        "attno": "3",
+        "varnullingrels": "(b 5)"
+      },
+      {
+        "varno": "3",
+        "attno": "1",
+        "varnullingrels": "(b 4 5)"
+      },
+      {
+        "varno": "3",
+        "attno": "2",
+        "varnullingrels": "(b 4 5)"
+      },
+      {
+        "varno": "2",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "3",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "2",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "2",
+        "attno": "2",
+        "varnullingrels": "(b 5)"
+      },
+      {
+        "varno": "2",
+        "attno": "3",
+        "varnullingrels": "(b 5)"
+      },
+      {
+        "varno": "3",
+        "attno": "2",
+        "varnullingrels": "(b 4 5)"
+      },
+      {
+        "varno": "1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "2",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "3",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "1",
+        "attno": "4",
+        "varnullingrels": "(b)"
+      }
+    ],
+    "plan": [
+      {
+        "varno": "-2",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-1",
+        "attno": "2",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-1",
+        "attno": "3",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "7",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-2",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-2",
+        "attno": "2",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-2",
+        "attno": "3",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-2",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-2",
+        "attno": "2",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-1",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      },
+      {
+        "varno": "-2",
+        "attno": "1",
+        "varnullingrels": "(b)"
+      }
+    ]
+  },
+  "stage_scope": "Each range-table identifier belongs to its own tree. Internal pass-to-pass identity is unavailable."
+}
