@@ -1,0 +1,262 @@
+{
+  "backend": "postgres",
+  "version": "16.2",
+  "templates": 48,
+  "fixtures": 245,
+  "base_checks": 11760,
+  "guarded_checks": 4410,
+  "discrepancies": 0,
+  "first_discrepancies": [],
+  "control_distinctions": {
+    "drop_unmatched": 4200,
+    "null_keys_match": 1260,
+    "tag_leaks": 5040,
+    "collapse_bag": 770
+  },
+  "first_control_witness": {
+    "drop_unmatched": {
+      "case": "chain.all.bag",
+      "fixture": "one.empty.empty"
+    },
+    "tag_leaks": {
+      "case": "chain.all.bag",
+      "fixture": "one.empty.empty"
+    },
+    "null_keys_match": {
+      "case": "chain.all.bag",
+      "fixture": "one.empty.nullkey"
+    },
+    "collapse_bag": {
+      "case": "chain.all.bag",
+      "fixture": "one.one.dup"
+    }
+  },
+  "per_template_control_distinctions": {
+    "chain.all.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50,
+      "collapse_bag": 69
+    },
+    "chain.all.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.all.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.b_null.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50,
+      "collapse_bag": 39
+    },
+    "chain.b_null.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.b_null.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.b_nine.bag": {
+      "collapse_bag": 30,
+      "null_keys_match": 14
+    },
+    "chain.b_nine.distinct": {
+      "null_keys_match": 14
+    },
+    "chain.b_nine.counts": {
+      "null_keys_match": 14
+    },
+    "chain.tag_exists.bag": {
+      "tag_leaks": 140,
+      "collapse_bag": 48,
+      "null_keys_match": 14
+    },
+    "chain.tag_exists.distinct": {
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "chain.tag_exists.counts": {
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "chain.c_null.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50,
+      "collapse_bag": 51
+    },
+    "chain.c_null.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.c_null.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.coalesce.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50,
+      "collapse_bag": 69
+    },
+    "chain.coalesce.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.coalesce.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.c_nine.bag": {
+      "null_keys_match": 40,
+      "collapse_bag": 18
+    },
+    "chain.c_nine.distinct": {
+      "null_keys_match": 40
+    },
+    "chain.c_nine.counts": {
+      "null_keys_match": 40
+    },
+    "chain.either.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50,
+      "collapse_bag": 61
+    },
+    "chain.either.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "chain.either.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 50
+    },
+    "nested.all.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "collapse_bag": 69,
+      "null_keys_match": 14
+    },
+    "nested.all.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.all.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.b_null.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "collapse_bag": 39,
+      "null_keys_match": 14
+    },
+    "nested.b_null.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.b_null.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.b_nine.bag": {
+      "collapse_bag": 30,
+      "null_keys_match": 14
+    },
+    "nested.b_nine.distinct": {
+      "null_keys_match": 14
+    },
+    "nested.b_nine.counts": {
+      "null_keys_match": 14
+    },
+    "nested.tag_exists.bag": {
+      "tag_leaks": 140,
+      "collapse_bag": 48,
+      "null_keys_match": 14
+    },
+    "nested.tag_exists.distinct": {
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.tag_exists.counts": {
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.c_null.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "collapse_bag": 51,
+      "null_keys_match": 14
+    },
+    "nested.c_null.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.c_null.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.coalesce.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "collapse_bag": 69,
+      "null_keys_match": 14
+    },
+    "nested.coalesce.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.coalesce.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.c_nine.bag": {
+      "collapse_bag": 18,
+      "null_keys_match": 4
+    },
+    "nested.c_nine.distinct": {
+      "null_keys_match": 4
+    },
+    "nested.c_nine.counts": {
+      "null_keys_match": 4
+    },
+    "nested.either.bag": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "collapse_bag": 61,
+      "null_keys_match": 14
+    },
+    "nested.either.distinct": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    },
+    "nested.either.counts": {
+      "drop_unmatched": 140,
+      "tag_leaks": 140,
+      "null_keys_match": 14
+    }
+  }
+}
