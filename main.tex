@@ -1,0 +1,78 @@
+\documentclass[11pt,letterpaper,twocolumn]{article}
+\usepackage[margin=0.65in,top=0.57in,bottom=0.60in,footskip=18pt]{geometry}
+\usepackage{mathptmx,booktabs,titlesec,balance}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Testing PostgreSQL Outer Joins by Tracking NULL Origins},pdfauthor={Bowen Yu}}
+\setlength{\columnsep}{0.24in}
+\setlength{\parindent}{0.9em}
+\setlength{\parskip}{1.7pt}
+\setlength{\emergencystretch}{1.2em}
+\titleformat{\section}{\large\bfseries}{\thesection.}{.45em}{}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.45em}{}
+\titlespacing*{\subsection}{0pt}{4pt}{1.5pt}
+\hyphenpenalty=450
+\raggedbottom
+\begin{document}
+\twocolumn[{\centering
+ {\LARGE\bfseries Testing PostgreSQL Outer Joins by Tracking NULL Origins\par}
+ \vspace{3pt}Bowen Yu \enspace$\cdot$\enspace University of Manchester \enspace$\cdot$\enspace 7 December 2026\par
+ {\small Code and experiment results: \url{https://github.com/cayden-13/outerjoin-lab}\par}
+ \vspace{8pt}}]
+
+\section{Problem and motivation}
+A customer with an invoice of unknown value and a customer with no invoice can both have a NULL invoice total. To tell them apart, let the invoice subquery project the integer 42 on every existing row. A matched invoice retains 42 even when its total is NULL. An unmatched customer receives NULL in both columns. A filter on the marker can therefore change which customers survive. PostgreSQL specifies how a left join pads the unmatched side and when the outer filter applies~\cite{pg16joins}.
+
+In a nested join, the identity of the boundary that supplied a NULL matters too. In $A$ left-joined with $(B$ left-joined with $C)$, an absent $B$ pads both $B$ and $C$ at the outer boundary. In $(A$ left-joined with $B)$ left-joined with $C$, a missing $B$ can lead to a separate padding event for $C$. The projected values may coincide. In our three-row example, filtering on \texttt{tag IS NOT NULL} keeps the matched row with key 1. Without that filter, the rows with keys 2 and NULL also survive. Only the filtered query permits the tested left-to-inner rewrite on these inputs.
+
+\textbf{Research question.} Under a fixed testing budget, does recording where a NULL arose help select queries that expose incorrect outer-join rewrites? The longer-term systems question is whether one can trace an affected expression to the planner decision that relies on its nullability. The pilot measures selection and captures two planner snapshots. Connecting an expression across intermediate transformations is a proposed contribution.
+
+\section{Idea}
+A small evaluator implements integer equality, SQL three-valued filters and bag semantics. For selected values it records a stored NULL, a non-NULL value, or padding at a named join boundary. It computes the expected result, including multiplicity, and compares it with the database result. One observable rewrite replaces the outer $A$--$B$ left join with an inner join. In the supported fragment the downstream equality rejects a padded key. If the final filter cannot be true on the all-NULL right side, removing those unmatched rows preserves the answer.
+
+The selector greedily chooses the case covering the most previously unseen features. Its features include the filter truth value paired with the $B$ and $C$ origins, join association, output view, rewrite eligibility, empty input and duplicate output. For one chosen query the runner also records PostgreSQL's rewritten tree and final plan. PostgreSQL's optimizer represents potentially nulling outer joins in \texttt{varnullingrels}~\cite{pg16optimizer}. The archived trace has 28 variable occurrences in the first tree and 12 in the second. Each tree has its own identifiers. Explaining a particular decision requires a correspondence across stages and a check of the consuming rule's contract.
+
+\section{Related work}
+Galindo-Legaria and Rosenthal established outer-join simplification using NULL-rejecting predicates~\cite{galindo}. We use this rule to test an implementation. QPG guides database-state mutation toward diverse plans~\cite{qpg}. DQP forces alternative plans for the same query and compares answers~\cite{dqp}. Our pilot's plan baseline ranks a fixed pool by the ordered tree of operator and join types. The pilot runs neither external tool. SemConT implements a SQL reference semantics and guides testing by semantic coverage~\cite{semcont}. ARG steers testing with abstract rewrite rules~\cite{arg}. Argus discovers constrained query pairs and verifies their equivalence~\cite{argus}. These papers establish semantic guidance, rule-aware testing and executable oracles. The proposed increment is to test whether the identity of a NULL-producing join adds predictive information and helps explain one implementation decision.
+
+\section{Logistics}
+\subsection{Completed pilot and replication}
+Two join associations, eight predicates and three output views give 48 templates. Each is evaluated on 245 small input instances. On PostgreSQL 16.2 and SQLite 3.53.1, all 11,760 base checks per engine agreed with the evaluator. All 4,410 eligible rewrites per engine preserved the answer. A Mac rerun on PostgreSQL 16.16 (Homebrew) and SQLite 3.49.1 reproduced those counts and zero discrepancies. The PostgreSQL rerun also matched every archived selection score for the four original methods.
+
+Four deliberately altered behaviors in the evaluator provide positive controls: dropping unmatched rows, matching NULL keys, retaining the marker after padding, and collapsing duplicate output. Each of 30 seeds draws 100 candidates from the same population of 2,940 cases with either a disjunction or a \texttt{COALESCE} predicate. All selectors receive the same ordered pool per seed. Scores count which controls a selected prefix distinguishes. They exclude the cost of generating features and obtaining plans.
+
+\begin{center}
+\begin{minipage}{\columnwidth}\centering
+\small
+\textbf{Table 1.} Runs distinguishing all four controls, out of 30.\par
+\vspace{2pt}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Cases selected & 1 & 4 & 8 & 16\\\midrule
+Uniform sampling & 0 & 1 & 7 & 22\\
+Syntax coverage & 0 & 1 & 7 & 22\\
+Plan shape & 0 & 1 & 13 & 27\\
+Full origin features & 1 & 11 & 22 & 27\\
+Origin labels removed$^{*}$ & 1 & 7 & 12 & 24\\\bottomrule
+\end{tabular}\par\vspace{2pt}
+\raggedright $^{*}$Post-hoc ablation on the original pools.
+\end{minipage}
+\end{center}
+
+At eight selections the full policy reached all four controls on 22 seeds, versus 13 for plan shape. Across paired scores it won on 12 seeds, tied on 15 and lost on three. At 16 selections both policies reached all four on 27 seeds. In the added ablation, only the $B/C$ origin labels were removed from the predicate feature. Filter truth and all other features remained available. At budget eight the ablated policy reached all four on 12 seeds. This supports a contribution from the labels on these synthetic pools. The controls were designed alongside the model, and the seeds resample cases rather than independent defect mechanisms.
+
+\balance
+\subsection{Milestones and goals}
+\textbf{Weeks 1--2 (75\%).} Obtain an independent audit of the guard and expected bags. Freeze an evaluation corpus of independently chosen, documented correctness regressions before tuning. Group cases by semantic mechanism and reserve whole groups for evaluation.
+
+\textbf{Weeks 3--4 (100\% target).} Compare the full and ablated selectors with plan and semantic-coverage baselines. Charge all methods for candidate generation, feature extraction, planning, ranking and execution. Measure time to the first independently confirmed discrepancy, the fraction of held-out mechanisms distinguished, and paired uncertainty across runs. Record timeouts and cases outside the supported fragment.
+
+\textbf{Weeks 5--6 (diagnostic goal, 125\% stretch).} Use one locally instrumented PostgreSQL build to follow a projected expression through outer-join reduction. Ask a second reviewer to verify the mapping between the padding boundary and consuming decision. Record legitimate metadata changes, ambiguous mappings and review effort. Extend to subquery pull-up only if the first mapping is reliable.
+
+\subsection{Final report and decision rule}
+The report will present the SQL contract and hand-checked example, the selector and native observations, the paired evaluation, and a reviewed planner case study. The pilot requires a CPU, Python, SQLite and PostgreSQL. The larger evaluation also needs a revision-matched debug build and independent regression selection. If the gain disappears at equal wall-clock cost, report the corpus and the conditions under which selection helps. Claim planner-level attribution only for a reviewed mapping with observable output evidence.
+
+\begingroup\small
+\bibliographystyle{ieeetr}
+\bibliography{references}
+\endgroup
+\end{document}
